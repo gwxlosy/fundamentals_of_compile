@@ -1,0 +1,14 @@
+%% Mermaid 流程图：LR(1) 运行期（表驱动移进/归约）
+flowchart TD
+    A[输入终结符序列\n(末尾含 $)\n及其语义值] --> B[状态栈=[0], 语义栈=[], ip=0]
+    B --> C{取 s=栈顶状态, a=当前符号}
+    C --> D{查询 ACTION[s,a]}
+    D -->|shift t| E[状态栈 push t\n语义栈 push a 的值\nip++]
+    E --> C
+    D -->|reduce p: A→α| F[弹出 |α| 个状态/值\n调用 reduce_hook(p, rhs)\n得到 lhs_val]
+    F --> G{查 GOTO[s', A]}
+    G -->|得到 t| H[状态栈 push t\n语义栈 push lhs_val]
+    H --> C
+    D -->|accept| I[解析成功\n返回语义栈顶]
+    D -->|无动作| J[语法错误\n报告期望集合]
+

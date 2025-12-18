@@ -1,0 +1,21 @@
+%% Mermaid 流程图：整体流水线
+flowchart LR
+    A["源代码"] --> B["词法分析<br/>Lexer"]
+    B --> C["Token 序列<br/>(种类/词素/位置)"]
+    C --> D{"映射为文法终结符？"}
+    D -- "是" --> E["终结符序列<br/>(id/num/for/+ ...)"]
+    D -- "否（保留 Token）" --> E
+
+    subgraph G["语法分析 (LR(1))"]
+      E --> H["构表: NULLABLE/FIRST/项目集族"]
+      H --> I["ACTION/GOTO 表"]
+      I --> J["表驱动: 移进/归约/接受"]
+    end
+
+    J --> K{"语义集成模式"}
+    K -- "模式A: 规约即生成 IR" --> L["四元式 IR<br/>(直接生成)"]
+    K -- "模式B: 先建 AST" --> M["AST"]
+    M --> N["Translator<br/>(AST→IR)"]
+    N --> L
+
+    L --> O["输出: IR/日志/错误"]

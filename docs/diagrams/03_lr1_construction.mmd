@@ -1,0 +1,28 @@
+%% Mermaid 流程图：LR(1) 构表（NULLABLE/FIRST/项目集族/ACTION/GOTO）
+flowchart TD
+    A["Grammar<br/>(终结符/非终结符/产生式)"] --> B["计算 NULLABLE"]
+    B --> C["计算 FIRST"]
+    C --> D["初始项 I0 = closure({S'→·S, $})"]
+
+    subgraph BUILD["DFA 构造（项目集族）"]
+      D --> E["对每个状态 I<br/>收集可移进符号 X"]
+      E --> F["计算 J = GOTO(I, X)"]
+      F -->|非空| G{"J 是否已存在？"}
+      G -->|否| H["加入新状态 J 并编号"]
+      G -->|是| I1["复用已有状态编号"]
+      H --> E
+      I1 --> E
+    end
+
+    E --> J["填表"]
+    J --> K{"X 是终结符？"}
+    K -->|是| L["ACTION[s, X] = shift t"]
+    K -->|否| M["GOTO[s, X] = t"]
+
+    J --> N["填充归约/接收项"]
+    N --> O{"项 A→α·, a"}
+    O -->|是归约| P["ACTION[s, a] = reduce (A→α)"]
+    O -->|若为 S'→S·, $| Q["ACTION[s, $] = accept"]
+
+    P --> R["得到 ACTION/GOTO 表"]
+    Q --> R
